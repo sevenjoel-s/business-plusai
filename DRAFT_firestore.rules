@@ -1,0 +1,701 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'sevenjoel326@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (
+          isVerified()
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+          && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.status == 'active'
+        );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(uid) {
+      return isVerified() && request.auth.uid == uid;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUser(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'plan', 'aiGenerationsCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'photoURL', 'plan', 'status',
+          'credits', 'aiGenerationsCount', 'marketingConsent', 'createdAt', 'updatedAt'
+        ])
+        && data.uid == userId
+        && isValidString(data.email, 3, 254)
+        && isValidString(data.displayName, 0, 120)
+        && (!('photoURL' in data) || isValidString(data.photoURL, 0, 500))
+        && data.plan in ['free', 'starter', 'pro', 'business', 'enterprise']
+        && (!('status' in data) || data.status in ['active', 'suspended', 'banned'])
+        && (!('credits' in data) || (data.credits is int && data.credits >= 0 && data.credits <= 10000000))
+        && (!('marketingConsent' in data) || data.marketingConsent is bool)
+        && data.aiGenerationsCount is int
+        && data.aiGenerationsCount >= 0
+        && data.aiGenerationsCount <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBusiness(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'idea', 'industry', 'region', 'tagline', 'stage', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'idea', 'industry', 'region', 'tagline', 'stage', 'adminStatus',
+          'profile', 'businessPlan', 'marketResearch', 'branding', 'financials', 'marketingKit',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && isValidString(data.name, 1, 120)
+        && isValidString(data.idea, 3, 4000)
+        && isValidString(data.industry, 0, 120)
+        && isValidString(data.region, 0, 120)
+        && isValidString(data.tagline, 0, 240)
+        && data.stage in ['idea', 'planned', 'branded', 'built', 'launched']
+        && (!('adminStatus' in data) || data.adminStatus in ['active', 'suspended', 'flagged'])
+        && (!('profile' in data) || data.profile is map)
+        && (!('businessPlan' in data) || data.businessPlan is map)
+        && (!('marketResearch' in data) || data.marketResearch is map)
+        && (!('branding' in data) || data.branding is map)
+        && (!('financials' in data) || data.financials is map)
+        && (!('marketingKit' in data) || data.marketingKit is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppBuild(data, businessId) {
+      return data.keys().hasAll([
+          'ownerId', 'businessId', 'appName', 'appType', 'prompt',
+          'techStack', 'architectureSummary', 'files', 'previewHtml',
+          'status', 'version', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'businessId', 'appName', 'appType', 'prompt',
+          'techStack', 'architectureSummary', 'files', 'previewHtml',
+          'status', 'version', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.businessId)
+        && data.businessId == businessId
+        && isValidString(data.appName, 1, 120)
+        && isValidString(data.appType, 1, 80)
+        && isValidString(data.prompt, 3, 4000)
+        && isValidString(data.techStack, 1, 200)
+        && isValidString(data.architectureSummary, 0, 4000)
+        && data.files is list
+        && data.files.size() >= 1
+        && data.files.size() <= 25
+        && data.files[0] is map
+        && isValidString(data.previewHtml, 0, 200000)
+        && data.status in ['prototype', 'tested', 'ready_to_export']
+        && data.version is int
+        && data.version >= 1
+        && data.version <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCoachMessage(data, businessId) {
+      return data.keys().hasAll(['ownerId', 'businessId', 'role', 'content', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'businessId', 'role', 'content', 'createdAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.businessId)
+        && data.businessId == businessId
+        && data.role in ['user', 'assistant']
+        && isValidString(data.content, 1, 20000)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data, adminUid) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'status', 'permissions', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'status', 'permissions', 'createdAt', 'updatedAt'])
+        && data.uid == adminUid
+        && isValidString(data.email, 3, 254)
+        && isValidString(data.displayName, 1, 120)
+        && data.role in ['super_admin', 'admin', 'support_manager', 'finance_manager', 'technical_manager', 'support_agent']
+        && data.status in ['active', 'disabled']
+        && data.permissions is list
+        && data.permissions.size() <= 30
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdPlacement(data) {
+      return data.keys().hasAll(['slug', 'name', 'surface', 'positionKey', 'dailyPriceUsd', 'weeklyPriceUsd', 'monthlyPriceUsd', 'cpmRateUsd', 'enabled', 'updatedAt'])
+        && data.keys().hasOnly(['slug', 'name', 'surface', 'positionKey', 'dimensions', 'dailyPriceUsd', 'weeklyPriceUsd', 'monthlyPriceUsd', 'cpmRateUsd', 'minCpmImpressions', 'rotationMode', 'enabled', 'updatedAt'])
+        && isValidString(data.slug, 1, 80)
+        && isValidString(data.name, 1, 120)
+        && data.surface in ['website', 'mobile_app']
+        && isValidString(data.positionKey, 1, 64)
+        && data.dailyPriceUsd is number && data.dailyPriceUsd >= 0
+        && data.weeklyPriceUsd is number && data.weeklyPriceUsd >= 0
+        && data.monthlyPriceUsd is number && data.monthlyPriceUsd >= 0
+        && data.cpmRateUsd is number && data.cpmRateUsd >= 0
+        && data.enabled is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdCampaign(data) {
+      return data.keys().hasAll([
+          'advertiserId', 'companyName', 'title', 'placementId', 'positionKey',
+          'mediaType', 'mediaUrl', 'targetUrl', 'pricingModel', 'currency',
+          'totalUsd', 'paymentStatus', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'advertiserId', 'advertiserName', 'companyName', 'contactEmail', 'title', 'description',
+          'placementId', 'placementName', 'positionKey', 'mediaType', 'mediaUrl', 'targetUrl',
+          'pricingModel', 'durationUnits', 'cpmImpressionsBought', 'currency',
+          'subtotalUsd', 'discountUsd', 'taxUsd', 'totalUsd', 'couponCode',
+          'paymentProvider', 'paymentReference', 'paymentStatus', 'status',
+          'priority', 'startDate', 'endDate', 'impressions', 'clicks', 'adminNotes',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.advertiserId)
+        && isValidString(data.companyName, 1, 160)
+        && isValidString(data.title, 1, 160)
+        && isValidString(data.placementId, 1, 128)
+        && isValidString(data.positionKey, 1, 64)
+        && data.mediaType in ['image', 'gif', 'video']
+        && isValidString(data.mediaUrl, 1, 1000)
+        && isValidString(data.targetUrl, 1, 1000)
+        && data.pricingModel in ['daily', 'weekly', 'monthly', 'cpm']
+        && data.currency in ['USD', 'ETB']
+        && data.totalUsd is number && data.totalUsd >= 0
+        && data.paymentStatus in ['unpaid', 'submitted_pending_verification', 'paid', 'failed', 'refunded']
+        && data.status in ['draft', 'pending_payment', 'pending_approval', 'approved', 'scheduled', 'active', 'paused', 'rejected', 'completed', 'expired', 'cancelled', 'refunded']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPlan(data) {
+      return data.keys().hasAll(['slug', 'name', 'monthlyPriceUsd', 'annualPriceUsd', 'aiCreditsLimit', 'active', 'updatedAt'])
+        && data.keys().hasOnly(['slug', 'name', 'audience', 'monthlyPriceUsd', 'annualPriceUsd', 'aiCreditsLimit', 'projectLimit', 'storageMb', 'active', 'features', 'updatedAt'])
+        && isValidString(data.slug, 1, 40)
+        && isValidString(data.name, 1, 80)
+        && data.monthlyPriceUsd is number && data.monthlyPriceUsd >= 0
+        && data.annualPriceUsd is number && data.annualPriceUsd >= 0
+        && data.aiCreditsLimit is int && data.aiCreditsLimit >= 0
+        && data.active is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['userId', 'kind', 'provider', 'currency', 'amountUsd', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'userEmail', 'kind', 'referenceId', 'provider', 'externalRef', 'currency', 'amountUsd', 'status', 'invoiceNumber', 'notes', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.kind in ['subscription', 'ad_campaign', 'credit_pack']
+        && isValidString(data.provider, 1, 40)
+        && data.currency in ['USD', 'ETB']
+        && data.amountUsd is number && data.amountUsd >= 0
+        && data.status in ['pending', 'paid', 'failed', 'refunded']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCreditLedger(data) {
+      return data.keys().hasAll(['userId', 'delta', 'balanceAfter', 'reason', 'adminUid', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'delta', 'balanceAfter', 'reason', 'adminUid', 'createdAt'])
+        && isValidId(data.userId)
+        && data.delta is int
+        && data.balanceAfter is int && data.balanceAfter >= 0
+        && isValidString(data.reason, 3, 400)
+        && isValidId(data.adminUid)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTicket(data) {
+      return data.keys().hasAll(['userId', 'subject', 'message', 'priority', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'userEmail', 'subject', 'message', 'priority', 'status', 'assignedTo', 'adminReply', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && isValidString(data.subject, 3, 200)
+        && isValidString(data.message, 3, 4000)
+        && data.priority in ['low', 'medium', 'high', 'urgent']
+        && data.status in ['open', 'in_progress', 'resolved', 'closed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSeoProject(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'category', 'payload', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'targetUrl', 'category', 'payload', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && isValidString(data.name, 1, 120)
+        && isValidString(data.category, 1, 80)
+        && data.payload is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppRelease(data) {
+      return data.keys().hasAll(['platform', 'channel', 'version', 'published', 'updatedAt'])
+        && data.keys().hasOnly(['platform', 'channel', 'version', 'releaseDate', 'minOsVersion', 'fileFormat', 'fileSizeBytes', 'downloadUrl', 'storeUrl', 'testFlightUrl', 'sha256', 'instructions', 'changelog', 'published', 'recommended', 'downloadCount', 'updatedAt'])
+        && data.platform in ['android', 'ios', 'windows', 'macos', 'linux', 'chromebook', 'web']
+        && data.channel in ['stable', 'beta']
+        && isValidString(data.version, 1, 32)
+        && data.published is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['adminUid', 'adminEmail', 'action', 'targetType', 'details', 'createdAt'])
+        && data.keys().hasOnly(['adminUid', 'adminEmail', 'action', 'targetType', 'targetId', 'details', 'createdAt'])
+        && isValidId(data.adminUid)
+        && isValidString(data.adminEmail, 3, 254)
+        && isValidString(data.action, 2, 120)
+        && isValidString(data.targetType, 2, 64)
+        && isValidString(data.details, 1, 2000)
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. User Profiles
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUser(incoming(), userId)
+        && incoming().uid == request.auth.uid
+        && incoming().plan == 'free'
+        && (!('status' in incoming()) || incoming().status == 'active')
+        && (!('credits' in incoming()) || (incoming().credits >= 0 && incoming().credits <= 25))
+        && incoming().aiGenerationsCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidUser(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isOwner(userId)
+            && incoming().plan == existing().plan
+            && (!('status' in incoming()) || ('status' in existing() && incoming().status == existing().status))
+            && (!('credits' in incoming()) || ('credits' in existing() && incoming().credits == existing().credits))
+            && (
+              incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'email', 'marketingConsent', 'updatedAt']) ||
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['aiGenerationsCount', 'updatedAt'])
+                && incoming().aiGenerationsCount == existing().aiGenerationsCount + 1
+              )
+            )
+          ) ||
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['plan', 'status', 'credits', 'aiGenerationsCount', 'updatedAt'])
+          )
+        );
+      allow delete: if isBootstrappedAdmin() && isValidId(userId);
+    }
+
+    // 2. Business Projects & Subcollections
+    match /businesses/{businessId} {
+      allow get: if isValidId(businessId) && isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (existing().ownerId == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isValidId(businessId)
+        && isVerified()
+        && isValidBusiness(incoming())
+        && incoming().ownerId == request.auth.uid
+        && (!('adminStatus' in incoming()) || incoming().adminStatus == 'active')
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(businessId)
+        && isVerified()
+        && isValidBusiness(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            existing().ownerId == request.auth.uid
+            && (!('adminStatus' in incoming()) || ('adminStatus' in existing() && incoming().adminStatus == existing().adminStatus))
+            && (
+              incoming().diff(existing()).affectedKeys().hasOnly(['name', 'idea', 'industry', 'region', 'tagline', 'stage', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['name', 'tagline', 'industry', 'stage', 'profile', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['businessPlan', 'stage', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['marketResearch', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['branding', 'stage', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['financials', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['marketingKit', 'updatedAt'])
+            )
+          ) ||
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['adminStatus', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(businessId) && isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      match /appBuilds/{buildId} {
+        function isParentOwner() {
+          return exists(/databases/$(database)/documents/businesses/$(businessId))
+            && get(/databases/$(database)/documents/businesses/$(businessId)).data.ownerId == request.auth.uid;
+        }
+
+        allow get: if isValidId(businessId) && isValidId(buildId) && isVerified() && ((existing().ownerId == request.auth.uid && isParentOwner()) || isAdmin());
+        allow list: if isVerified() && (existing().ownerId == request.auth.uid || isBootstrappedAdmin());
+        allow create: if isValidId(businessId)
+          && isValidId(buildId)
+          && isVerified()
+          && isValidAppBuild(incoming(), businessId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isParentOwner();
+        allow update: if isValidId(businessId)
+          && isValidId(buildId)
+          && isVerified()
+          && existing().ownerId == request.auth.uid
+          && isValidAppBuild(incoming(), businessId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().businessId == existing().businessId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && isParentOwner()
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['appName', 'prompt', 'architectureSummary', 'files', 'previewHtml', 'version', 'status', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          );
+        allow delete: if isValidId(businessId) && isValidId(buildId) && isVerified() && ((existing().ownerId == request.auth.uid && isParentOwner()) || isAdmin());
+      }
+
+      match /coachMessages/{messageId} {
+        function isParentOwnerForCoach() {
+          return exists(/databases/$(database)/documents/businesses/$(businessId))
+            && get(/databases/$(database)/documents/businesses/$(businessId)).data.ownerId == request.auth.uid;
+        }
+
+        allow get: if isValidId(businessId) && isValidId(messageId) && isVerified() && ((existing().ownerId == request.auth.uid && isParentOwnerForCoach()) || isAdmin());
+        allow list: if isVerified() && (existing().ownerId == request.auth.uid || isBootstrappedAdmin());
+        allow create: if isValidId(businessId)
+          && isValidId(messageId)
+          && isVerified()
+          && isValidCoachMessage(incoming(), businessId)
+          && incoming().createdAt == request.time
+          && isParentOwnerForCoach();
+        allow update: if false;
+        allow delete: if isValidId(businessId) && isValidId(messageId) && isVerified() && existing().ownerId == request.auth.uid && isParentOwnerForCoach();
+      }
+    }
+
+    // 3. Admins RBAC (Private)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(adminUid)
+        && isBootstrappedAdmin()
+        && isValidAdminUser(incoming(), adminUid)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(adminUid)
+        && isBootstrappedAdmin()
+        && isValidAdminUser(incoming(), adminUid)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'role', 'status', 'permissions', 'updatedAt']);
+      allow delete: if isValidId(adminUid) && isBootstrappedAdmin();
+    }
+
+    // 4. Advertising Placements (Public Read, Admin Write)
+    match /adPlacements/{placementId} {
+      allow get: if isValidId(placementId);
+      allow list: if true;
+      allow create: if isValidId(placementId) && isAdmin() && isValidAdPlacement(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(placementId)
+        && isAdmin()
+        && isValidAdPlacement(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['slug', 'name', 'surface', 'positionKey', 'dimensions', 'dailyPriceUsd', 'weeklyPriceUsd', 'monthlyPriceUsd', 'cpmRateUsd', 'minCpmImpressions', 'rotationMode', 'enabled', 'updatedAt']);
+      allow delete: if isValidId(placementId) && isAdmin();
+    }
+
+    // 5. Advertising Campaigns (Public active ads, Advertiser self-service, Admin moderation)
+    match /adCampaigns/{campaignId} {
+      allow get: if isValidId(campaignId)
+        && (
+          existing().status == 'active'
+          || (isVerified() && existing().advertiserId == request.auth.uid)
+          || isAdmin()
+        );
+      allow list: if existing().status == 'active'
+        || (isVerified() && existing().advertiserId == request.auth.uid)
+        || isBootstrappedAdmin();
+      allow create: if isValidId(campaignId)
+        && isVerified()
+        && isValidAdCampaign(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (
+            incoming().advertiserId == request.auth.uid
+            && incoming().status in ['draft', 'pending_payment']
+            && incoming().paymentStatus in ['unpaid', 'submitted_pending_verification']
+          ) || isAdmin()
+        );
+      allow update: if isValidId(campaignId)
+        && isVerified()
+        && isValidAdCampaign(incoming())
+        && incoming().advertiserId == existing().advertiserId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            existing().advertiserId == request.auth.uid
+            && (
+              (
+                existing().status in ['draft', 'pending_payment']
+                && incoming().status == 'pending_payment'
+                && incoming().paymentStatus in ['unpaid', 'submitted_pending_verification']
+                && incoming().diff(existing()).affectedKeys().hasOnly(['paymentProvider', 'paymentReference', 'paymentStatus', 'status', 'updatedAt'])
+              ) ||
+              (
+                existing().status in ['active', 'paused']
+                && incoming().status in ['active', 'paused']
+                && incoming().paymentStatus == existing().paymentStatus
+                && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+              )
+            )
+          ) ||
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'description', 'placementId', 'placementName', 'positionKey',
+              'mediaType', 'mediaUrl', 'targetUrl', 'paymentProvider', 'paymentReference',
+              'paymentStatus', 'status', 'priority', 'startDate', 'endDate',
+              'impressions', 'clicks', 'adminNotes', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(campaignId) && isAdmin();
+    }
+
+    // 6. Subscription Plans (Public Read, Admin Write)
+    match /subscriptionPlans/{planId} {
+      allow get: if isValidId(planId);
+      allow list: if true;
+      allow create: if isValidId(planId) && isAdmin() && isValidPlan(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(planId)
+        && isAdmin()
+        && isValidPlan(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['slug', 'name', 'audience', 'monthlyPriceUsd', 'annualPriceUsd', 'aiCreditsLimit', 'projectLimit', 'storageMb', 'active', 'features', 'updatedAt']);
+      allow delete: if isValidId(planId) && isAdmin();
+    }
+
+    // 7. Payment Transactions (Owner creates pending, Admin verifies/updates)
+    match /transactions/{txId} {
+      allow get: if isValidId(txId) && isVerified() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (existing().userId == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isValidId(txId)
+        && isVerified()
+        && isValidTransaction(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().userId == request.auth.uid && incoming().status == 'pending')
+          || isAdmin()
+        );
+      allow update: if isValidId(txId)
+        && isAdmin()
+        && isValidTransaction(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'externalRef', 'invoiceNumber', 'notes', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 8. Immutable Credit Ledger
+    match /creditLedger/{entryId} {
+      allow get: if isValidId(entryId) && isVerified() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (existing().userId == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isValidId(entryId) && isAdmin() && isValidCreditLedger(incoming()) && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // 9. Support Tickets
+    match /supportTickets/{ticketId} {
+      allow get: if isValidId(ticketId) && isVerified() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (existing().userId == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isValidId(ticketId)
+        && isVerified()
+        && isValidTicket(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(ticketId)
+        && isVerified()
+        && isValidTicket(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            existing().userId == request.auth.uid
+            && incoming().status in ['open', 'closed']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['message', 'status', 'updatedAt'])
+          ) ||
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['priority', 'status', 'assignedTo', 'adminReply', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(ticketId) && isAdmin();
+    }
+
+    // 10. SEO & ASO Saved Projects
+    match /seoProjects/{seoId} {
+      allow get: if isValidId(seoId) && isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (existing().ownerId == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isValidId(seoId)
+        && isVerified()
+        && isValidSeoProject(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(seoId)
+        && isVerified()
+        && isValidSeoProject(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'targetUrl', 'category', 'payload', 'updatedAt']);
+      allow delete: if isValidId(seoId) && isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // 11. Email Management (Admin-Only Templates, Campaigns, Logs)
+    match /emailTemplates/{templateId} {
+      allow get: if isValidId(templateId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create, update: if isValidId(templateId)
+        && isAdmin()
+        && incoming().keys().hasAll(['key', 'name', 'category', 'subject', 'htmlBody', 'updatedAt'])
+        && incoming().keys().hasOnly(['key', 'name', 'category', 'subject', 'htmlBody', 'textBody', 'placeholders', 'updatedAt'])
+        && isValidString(incoming().key, 1, 64)
+        && isValidString(incoming().name, 1, 120)
+        && incoming().category in ['account', 'business', 'admin', 'marketing']
+        && isValidString(incoming().subject, 1, 200)
+        && isValidString(incoming().htmlBody, 1, 50000)
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(templateId) && isAdmin();
+    }
+
+    match /emailCampaigns/{campaignId} {
+      allow get: if isValidId(campaignId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(campaignId)
+        && isAdmin()
+        && incoming().keys().hasAll(['name', 'subject', 'status', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['name', 'subject', 'templateKey', 'segment', 'status', 'recipientCount', 'acceptedCount', 'failedCount', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(campaignId)
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'subject', 'templateKey', 'segment', 'status', 'recipientCount', 'acceptedCount', 'failedCount', 'updatedAt']);
+      allow delete: if isValidId(campaignId) && isAdmin();
+    }
+
+    match /emailSubscribers/{subId} {
+      allow get: if isValidId(subId) && isVerified() && (('userId' in existing() && existing().userId == request.auth.uid) || isAdmin());
+      allow list: if isVerified() && (('userId' in existing() && existing().userId == request.auth.uid) || isBootstrappedAdmin());
+      allow create, update: if isValidId(subId)
+        && isVerified()
+        && incoming().keys().hasAll(['email', 'consentGranted', 'unsubscribed', 'updatedAt'])
+        && incoming().keys().hasOnly(['userId', 'email', 'name', 'consentGranted', 'unsubscribed', 'segment', 'updatedAt'])
+        && isValidString(incoming().email, 3, 254)
+        && incoming().consentGranted is bool
+        && incoming().unsubscribed is bool
+        && incoming().updatedAt == request.time
+        && (('userId' in incoming() && incoming().userId == request.auth.uid) || isAdmin());
+      allow delete: if isValidId(subId) && isAdmin();
+    }
+
+    match /emailLogs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(logId)
+        && isAdmin()
+        && incoming().keys().hasAll(['recipient', 'provider', 'status', 'createdAt'])
+        && incoming().keys().hasOnly(['recipient', 'templateKey', 'provider', 'status', 'providerMessageId', 'errorMessage', 'createdAt'])
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // 12. Multi-Device App Releases (Public Published, Admin Manage)
+    match /appReleases/{releaseId} {
+      allow get: if isValidId(releaseId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isBootstrappedAdmin();
+      allow create: if isValidId(releaseId) && isAdmin() && isValidAppRelease(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(releaseId)
+        && isAdmin()
+        && isValidAppRelease(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'platform', 'channel', 'version', 'releaseDate', 'minOsVersion', 'fileFormat',
+          'fileSizeBytes', 'downloadUrl', 'storeUrl', 'testFlightUrl', 'sha256',
+          'instructions', 'changelog', 'published', 'recommended', 'downloadCount', 'updatedAt'
+        ]);
+      allow delete: if isValidId(releaseId) && isAdmin();
+    }
+
+    // 13. Platform Settings (public doc readable globally; private doc admin-only)
+    match /platformSettings/{settingId} {
+      allow get: if isValidId(settingId) && (settingId == 'public' || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create, update: if isValidId(settingId)
+        && isAdmin()
+        && incoming().keys().hasAll(['updatedAt'])
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // 14. Immutable Audit Logs (Admin-Only Append-Only)
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(logId) && isAdmin() && isValidAuditLog(incoming()) && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

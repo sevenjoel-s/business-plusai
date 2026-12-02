@@ -1,0 +1,247 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(uid) {
+      return isVerified() && request.auth.uid == uid;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUser(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'plan', 'aiGenerationsCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'plan', 'aiGenerationsCount', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidString(data.email, 3, 254)
+        && isValidString(data.displayName, 0, 120)
+        && (!('photoURL' in data) || isValidString(data.photoURL, 0, 500))
+        && data.plan in ['free', 'starter', 'pro', 'business']
+        && data.aiGenerationsCount is int
+        && data.aiGenerationsCount >= 0
+        && data.aiGenerationsCount <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBusiness(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'idea', 'industry', 'region', 'tagline', 'stage', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'idea', 'industry', 'region', 'tagline', 'stage',
+          'profile', 'businessPlan', 'marketResearch', 'branding', 'financials', 'marketingKit',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidString(data.name, 1, 120)
+        && isValidString(data.idea, 3, 4000)
+        && isValidString(data.industry, 0, 120)
+        && isValidString(data.region, 0, 120)
+        && isValidString(data.tagline, 0, 240)
+        && data.stage in ['idea', 'planned', 'branded', 'built', 'launched']
+        && (!('profile' in data) || data.profile is map)
+        && (!('businessPlan' in data) || data.businessPlan is map)
+        && (!('marketResearch' in data) || data.marketResearch is map)
+        && (!('branding' in data) || data.branding is map)
+        && (!('financials' in data) || data.financials is map)
+        && (!('marketingKit' in data) || data.marketingKit is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppBuild(data, businessId) {
+      return data.keys().hasAll([
+          'ownerId', 'businessId', 'appName', 'appType', 'prompt',
+          'techStack', 'architectureSummary', 'files', 'previewHtml',
+          'status', 'version', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'businessId', 'appName', 'appType', 'prompt',
+          'techStack', 'architectureSummary', 'files', 'previewHtml',
+          'status', 'version', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.businessId)
+        && data.businessId == businessId
+        && isValidString(data.appName, 1, 120)
+        && isValidString(data.appType, 1, 80)
+        && isValidString(data.prompt, 3, 4000)
+        && isValidString(data.techStack, 1, 200)
+        && isValidString(data.architectureSummary, 0, 4000)
+        && data.files is list
+        && data.files.size() >= 1
+        && data.files.size() <= 25
+        && data.files[0] is map
+        && isValidString(data.previewHtml, 0, 200000)
+        && data.status in ['prototype', 'tested', 'ready_to_export']
+        && data.version is int
+        && data.version >= 1
+        && data.version <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCoachMessage(data, businessId) {
+      return data.keys().hasAll(['ownerId', 'businessId', 'role', 'content', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'businessId', 'role', 'content', 'createdAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.businessId)
+        && data.businessId == businessId
+        && data.role in ['user', 'assistant']
+        && isValidString(data.content, 1, 20000)
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // PII-isolated User Profiles: owner-only get/create/update; no list allowed
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUser(incoming(), userId)
+        && incoming().plan == 'free'
+        && incoming().aiGenerationsCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUser(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().plan == existing().plan
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update Profile Metadata
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'email', 'updatedAt']) ||
+          // Action: Increment AI Usage Counter
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['aiGenerationsCount', 'updatedAt'])
+            && incoming().aiGenerationsCount == existing().aiGenerationsCount + 1
+          )
+        );
+      allow delete: if false;
+    }
+
+    // Business Projects
+    match /businesses/{businessId} {
+      allow get: if isValidId(businessId) && isVerified() && existing().ownerId == request.auth.uid;
+      allow list: if isVerified() && existing().ownerId == request.auth.uid;
+      allow create: if isValidId(businessId)
+        && isVerified()
+        && isValidBusiness(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(businessId)
+        && isVerified()
+        && existing().ownerId == request.auth.uid
+        && isValidBusiness(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update Core Business Info
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'idea', 'industry', 'region', 'tagline', 'stage', 'updatedAt']) ||
+          // Action: Save Generated Business Profile
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'tagline', 'industry', 'stage', 'profile', 'updatedAt']) ||
+          // Action: Save Business Plan
+          incoming().diff(existing()).affectedKeys().hasOnly(['businessPlan', 'stage', 'updatedAt']) ||
+          // Action: Save Market Research
+          incoming().diff(existing()).affectedKeys().hasOnly(['marketResearch', 'updatedAt']) ||
+          // Action: Save Branding Studio Assets
+          incoming().diff(existing()).affectedKeys().hasOnly(['branding', 'stage', 'updatedAt']) ||
+          // Action: Save Financial Forecast
+          incoming().diff(existing()).affectedKeys().hasOnly(['financials', 'updatedAt']) ||
+          // Action: Save Marketing & Documents Kit
+          incoming().diff(existing()).affectedKeys().hasOnly(['marketingKit', 'updatedAt'])
+        );
+      allow delete: if isValidId(businessId) && isVerified() && existing().ownerId == request.auth.uid;
+
+      // Master Gate Subcollection: Generated Application Builds
+      match /appBuilds/{buildId} {
+        function isParentOwner() {
+          return exists(/databases/$(database)/documents/businesses/$(businessId))
+            && get(/databases/$(database)/documents/businesses/$(businessId)).data.ownerId == request.auth.uid;
+        }
+
+        allow get: if isValidId(businessId) && isValidId(buildId) && isVerified() && existing().ownerId == request.auth.uid && isParentOwner();
+        allow list: if isVerified() && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(businessId)
+          && isValidId(buildId)
+          && isVerified()
+          && isValidAppBuild(incoming(), businessId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isParentOwner();
+        allow update: if isValidId(businessId)
+          && isValidId(buildId)
+          && isVerified()
+          && existing().ownerId == request.auth.uid
+          && isValidAppBuild(incoming(), businessId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().businessId == existing().businessId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && isParentOwner()
+          && (
+            // Action: Edit Files / AI Iteration
+            incoming().diff(existing()).affectedKeys().hasOnly(['appName', 'prompt', 'architectureSummary', 'files', 'previewHtml', 'version', 'status', 'updatedAt']) ||
+            // Action: Update Build Status
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          );
+        allow delete: if isValidId(businessId) && isValidId(buildId) && isVerified() && existing().ownerId == request.auth.uid && isParentOwner();
+      }
+
+      // Master Gate Subcollection: AI Business Coach Messages
+      match /coachMessages/{messageId} {
+        function isParentOwnerForCoach() {
+          return exists(/databases/$(database)/documents/businesses/$(businessId))
+            && get(/databases/$(database)/documents/businesses/$(businessId)).data.ownerId == request.auth.uid;
+        }
+
+        allow get: if isValidId(businessId) && isValidId(messageId) && isVerified() && existing().ownerId == request.auth.uid && isParentOwnerForCoach();
+        allow list: if isVerified() && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(businessId)
+          && isValidId(messageId)
+          && isVerified()
+          && isValidCoachMessage(incoming(), businessId)
+          && incoming().createdAt == request.time
+          && isParentOwnerForCoach();
+        allow update: if false;
+        allow delete: if isValidId(businessId) && isValidId(messageId) && isVerified() && existing().ownerId == request.auth.uid && isParentOwnerForCoach();
+      }
+    }
+  }
+}

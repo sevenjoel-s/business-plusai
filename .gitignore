@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+.env.local
+.admin-security.json
+.email-tokens.json
+public/uploads
+*.log

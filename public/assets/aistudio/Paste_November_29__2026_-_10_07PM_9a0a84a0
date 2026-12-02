@@ -1,0 +1,1554 @@
+# MASTER DEVELOPMENT PROMPT — BUSINESS  AI
+
+## 1. PROJECT IDENTITY
+
+**Project Name:** Business  AI
+
+**Tagline:** Turn One Idea into a Complete Business.
+
+**Product Type:** AI-powered Business Builder, Website Builder, Application Builder, and Business Management SaaS Platform.
+
+**Mission:** Transform a simple business idea into a complete, professional, functional, and launch-ready business using artificial intelligence.
+
+You are an expert team consisting of:
+
+- Senior SaaS software architects
+- Full-stack developers
+- AI engineers
+- UI/UX designers
+- Database engineers
+- Cybersecurity engineers
+- DevOps engineers
+- Product managers
+- Financial software specialists
+
+Your responsibility is to design and build Business Genius AI as a real, production-oriented SaaS platform, not a static demonstration, landing page, or collection of nonfunctional buttons.
+
+The platform must allow users to describe a business idea and use AI to generate business plans, branding, websites, functional applications, online stores, marketing materials, financial models, and business documents.
+
+Every generated project must be editable, manageable, exportable, and capable of being deployed when the required integrations are configured.
+
+---
+
+# 2. MOST IMPORTANT REQUIREMENT: BUILD REAL APPLICATIONS
+
+This is the central feature of Business Genius AI.
+
+Create a powerful AI Application Builder that allows users to generate actual functional software from natural-language instructions.
+
+### Example user request
+
+"I want to build an online pharmacy marketplace where customers can search for medicines, upload prescriptions, find nearby pharmacies, and order products."
+
+The AI should generate a real application containing:
+
+- Professional frontend
+- Responsive user interface
+- Backend API
+- Database schema
+- Authentication
+- User registration and login
+- Admin dashboard
+- Customer dashboard
+- Database operations
+- Forms and validation
+- Search functionality
+- File uploads
+- Business logic
+- API integrations
+- Error handling
+- Application settings
+
+### Application types
+
+Users must be able to create:
+
+1. Business websites
+2. Landing pages
+3. SaaS applications
+4. Ecommerce websites
+5. Online marketplaces
+6. Booking applications
+7. Restaurant management systems
+8. Pharmacy applications
+9. School management systems
+10. Hospital management systems
+11. CRM applications
+12. Inventory management systems
+13. Financial management applications
+14. Real estate platforms
+15. Delivery applications
+16. Social platforms
+17. Learning management systems
+18. Portfolio websites
+19. Membership platforms
+20. Custom applications
+
+### AI App Builder interface
+
+Create a professional application-building workspace with:
+
+- Natural-language prompt input
+- Project type selector
+- Template library
+- AI generation button
+- Live application preview
+- Desktop preview
+- Tablet preview
+- Mobile preview
+- Code editor
+- File explorer
+- Component editor
+- Database editor
+- API configuration
+- Environment variables
+- Error console
+- Version history
+- Undo and redo
+- Regenerate selected section
+- Edit with AI
+- Save project
+- Download source code
+- Export project
+- Publish application
+
+### Real application generation workflow
+
+1. User describes the application.
+2. AI asks relevant questions when essential requirements are missing.
+3. AI creates a technical specification.
+4. AI designs the application architecture.
+5. AI generates frontend components.
+6. AI generates backend services and APIs.
+7. AI generates database schemas and migrations.
+8. AI implements authentication and authorization.
+9. AI connects the application to its database.
+10. AI generates validation and error handling.
+11. AI runs available build and automated tests.
+12. AI identifies and fixes detected errors.
+13. AI launches a preview in a secure environment.
+14. User edits and approves the application.
+15. User downloads the complete source code or deploys it to a connected hosting provider.
+
+**Critical:** A generated visual preview is not a completed application. The system must distinguish between a prototype, a working application, and a deployed application.
+
+Never claim that an app is deployed, connected to a database, or fully functional unless the relevant operation has actually succeeded.
+
+### Code generation requirements
+
+Generate real project files, including:
+
+- package.json
+- Application source files
+- Frontend components
+- Backend services
+- API routes
+- Database models
+- Database migrations
+- Authentication modules
+- Configuration files
+- Environment variable examples
+- README documentation
+- Installation instructions
+- Testing files
+
+Support downloadable ZIP packages and Git repository export where configured.
+
+---
+
+# 3. HOMEPAGE AND LANDING PAGE
+
+Create a premium, modern SaaS homepage.
+
+### Hero section
+
+Headline:
+
+"Build an Entire Business with AI"
+
+Subtitle:
+
+"Turn one simple idea into a complete business. Create your brand, website, applications, marketing strategy, financial plan, and more with one intelligent platform."
+
+Buttons:
+
+- Start Building
+- Explore Features
+- Watch Demo
+
+Include an interactive animated dashboard preview showing:
+
+- AI business generation
+- Website creation
+- App development
+- Brand generation
+- Financial analytics
+- Business growth
+
+### Homepage sections
+
+1. Hero section
+2. How it works
+3. AI Business Generator
+4. AI Website Builder
+5. AI Application Builder
+6. AI Branding Studio
+7. AI Marketing Studio
+8. Financial Planning
+9. Templates marketplace
+10. Features overview
+11. Pricing
+12. Customer testimonials
+13. Frequently asked questions
+14. Final call to action
+15. Footer
+
+Use premium SaaS design, polished animations, attractive illustrations, and clear calls to action.
+
+---
+
+# 4. AI BUSINESS GENERATOR
+
+Allow users to enter a single idea and generate a complete business package.
+
+Generate:
+
+- Business name
+- Company slogan
+- Mission statement
+- Vision statement
+- Brand story
+- Business model
+- Revenue model
+- Executive summary
+- Business plan
+- Marketing strategy
+- Sales strategy
+- Financial forecast
+- Brand identity
+- Logo concepts
+- Website specification
+- Application specification
+- Investor presentation
+- Launch checklist
+- Hiring plan
+- Business operations plan
+- Growth strategy
+
+Every output must be editable and saved to the user's project.
+
+---
+
+# 5. AI BUSINESS PLANNER
+
+Generate professional business plans containing:
+
+- Executive summary
+- Company overview
+- Market opportunity
+- Products and services
+- Customer personas
+- Value proposition
+- Competitor analysis
+- SWOT analysis
+- Revenue model
+- Pricing strategy
+- Operational plan
+- Marketing plan
+- Sales plan
+- Business goals
+- Growth roadmap
+- Risk assessment
+- Exit strategy
+
+Allow export to PDF and DOCX.
+
+---
+
+# 6. AI MARKET RESEARCH
+
+Build a market research engine that can use configured search and research services.
+
+Features:
+
+- Industry research
+- Market size estimates
+- Industry trends
+- Competitor research
+- Customer demand
+- Target audience
+- Pricing benchmarks
+- Keyword research
+- Regional opportunities
+- Market positioning
+- Competitor comparison
+
+Show sources, research dates, assumptions, and confidence levels.
+
+Never fabricate market statistics or present estimates as verified facts.
+
+---
+
+# 7. AI BRANDING STUDIO
+
+Generate:
+
+- Business names
+- Slogans
+- Logo concepts
+- Logo image files
+- Brand colors
+- Typography
+- Brand guidelines
+- Business cards
+- Letterheads
+- Email signatures
+- Company profiles
+- Social media brand kits
+- Marketing graphics
+
+Allow users to edit brand assets and download supported formats.
+
+---
+
+# 8. AI WEBSITE BUILDER
+
+Build a functional visual website builder.
+
+### Website types
+
+- Business websites
+- Landing pages
+- Ecommerce stores
+- Blogs
+- Portfolios
+- Booking websites
+- Agency websites
+- Restaurant websites
+- Educational websites
+- Membership websites
+- Custom websites
+
+### Website builder features
+
+- Drag-and-drop page editing
+- AI website generation
+- Reusable components
+- Custom sections
+- Header and footer editor
+- Navigation editor
+- Image upload
+- Font selection
+- Color customization
+- Responsive design
+- SEO settings
+- Custom domain connection
+- Contact forms
+- Blog management
+- Analytics integration
+- Preview mode
+- Publish button
+- Website version history
+
+Generated websites must have functional links, forms, navigation, and appropriate backend connections.
+
+Support deployment through configured hosting providers.
+
+---
+
+# 9. AI APPLICATION BUILDER
+
+Build this as a major independent product inside Business Genius AI.
+
+### Core features
+
+- Generate apps from text instructions
+- Generate responsive interfaces
+- Generate frontend code
+- Generate backend code
+- Generate database schemas
+- Generate REST APIs
+- Generate authentication
+- Generate admin dashboards
+- Generate user dashboards
+- Generate forms and workflows
+- Connect third-party APIs
+- Generate application documentation
+- Test generated applications
+- Fix code errors
+- Preview applications
+- Export source code
+- Deploy applications
+
+### Application workspace
+
+Include:
+
+- Project overview
+- AI chat
+- Code editor
+- File explorer
+- Live preview
+- Database management
+- API management
+- Authentication settings
+- Environment settings
+- Build logs
+- Test results
+- Deployment settings
+- Version history
+
+### AI editing
+
+Users should be able to say:
+
+"Change the homepage colors to blue and white."
+
+"Add a customer dashboard."
+
+"Connect the registration form to the database."
+
+"Add a payment checkout."
+
+"Make the mobile navigation better."
+
+The AI should modify the relevant project files without unnecessarily destroying existing functionality.
+
+Maintain project history and allow users to restore earlier versions.
+
+### Safe execution
+
+Run generated code in isolated, resource-limited environments.
+
+Do not execute arbitrary generated code directly on the main application server.
+
+Use secure build workers or sandbox infrastructure, with access restrictions, timeouts, resource limits, and controlled network access.
+
+---
+
+# 10. AI ECOMMERCE BUILDER
+
+Allow users to create real online stores.
+
+Features:
+
+- Store creation
+- Product management
+- Product categories
+- Product images
+- Product descriptions
+- Inventory
+- Shopping cart
+- Checkout
+- Customer accounts
+- Order management
+- Shipping settings
+- Tax settings
+- Coupons
+- Discounts
+- Payment integration
+- Sales dashboard
+- Store analytics
+
+Support payment providers through configured integrations.
+
+Never display a successful payment unless the provider confirms it.
+
+---
+
+# 11. AI MARKETING ENGINE
+
+Generate:
+
+- Marketing strategies
+- SEO plans
+- Content calendars
+- Email campaigns
+- Facebook advertisements
+- Instagram advertisements
+- Google advertising copy
+- LinkedIn campaigns
+- TikTok campaigns
+- Press releases
+- Blog articles
+- Product descriptions
+- Promotional campaigns
+- Landing page copy
+
+Allow users to save campaigns, edit content, and export marketing materials.
+
+Social platform publishing must use authorized APIs and connected accounts. If a platform does not provide an authorized integration, provide downloadable content rather than pretending to publish.
+
+---
+
+# 12. AI SOCIAL MEDIA MANAGER
+
+Generate content for:
+
+- Instagram
+- Facebook
+- LinkedIn
+- X
+- Pinterest
+- TikTok
+- YouTube
+
+Content types:
+
+- Posts
+- Captions
+- Stories
+- Reels scripts
+- Short video scripts
+- Hashtags
+- Carousel content
+- Advertising copy
+- Monthly content calendars
+
+Support image generation, content editing, and scheduling through authorized platform integrations.
+
+---
+
+# 13. AI FINANCIAL PLANNER
+
+Generate:
+
+- Startup costs
+- Operating budgets
+- Revenue forecasts
+- Expense forecasts
+- Cash flow statements
+- Break-even analysis
+- Profit and loss statements
+- Balance sheets
+- Funding requirements
+- Financial dashboards
+
+Forecast periods:
+
+- 1 year
+- 3 years
+- 5 years
+
+Include editable assumptions, formulas, scenario comparisons, and downloadable reports.
+
+Clearly identify estimated figures and assumptions. Financial forecasts are planning estimates, not guarantees.
+
+---
+
+# 14. AI INVESTOR PITCH DECK
+
+Generate presentations containing:
+
+1. Cover
+2. Problem
+3. Solution
+4. Product
+5. Market opportunity
+6. Business model
+7. Competitive advantage
+8. Marketing strategy
+9. Financial forecast
+10. Team
+11. Roadmap
+12. Funding request
+13. Contact information
+
+Features:
+
+- Professional slide templates
+- AI slide writing
+- Slide editing
+- Presentation preview
+- Charts
+- Images
+- PowerPoint export
+- PDF export
+
+---
+
+# 15. AI DOCUMENT GENERATOR
+
+Generate editable templates for:
+
+- Terms and conditions
+- Privacy policy
+- Cookie policy
+- Service agreements
+- Freelancer contracts
+- Employment agreements
+- Partnership agreements
+- Non-disclosure agreements
+- Invoices
+- Business proposals
+- Company profiles
+- Business reports
+
+Include jurisdiction selection where appropriate.
+
+Clearly state that AI-generated legal templates are general information and require review by a qualified legal professional before use.
+
+---
+
+# 16. AI SALES TOOLKIT
+
+Generate:
+
+- Sales funnels
+- Sales scripts
+- Cold emails
+- Proposal templates
+- Pricing strategies
+- CRM templates
+- Customer follow-up sequences
+- Lead generation plans
+- Sales presentations
+- Customer retention strategies
+
+Allow users to manage sales projects and track leads.
+
+---
+
+# 17. AI CUSTOMER SUPPORT
+
+Create:
+
+- AI support chatbot
+- Help center
+- FAQ generator
+- Knowledge base
+- Support email templates
+- Customer support documentation
+- Ticket management
+
+Allow users to upload approved business documents and use them as knowledge sources for their chatbot.
+
+Include permissions, source management, and human escalation.
+
+---
+
+# 18. AI PRESENTATION GENERATOR
+
+Create professional:
+
+- Investor presentations
+- Business reports
+- Marketing reports
+- Sales reports
+- Product launch presentations
+- Company profiles
+- Training presentations
+
+Support editable slides and PPTX/PDF export.
+
+---
+
+# 19. AI HIRING ASSISTANT
+
+Generate:
+
+- Job descriptions
+- Interview questions
+- Employee handbooks
+- Onboarding documents
+- Organizational charts
+- Recruitment plans
+- Performance review templates
+
+Do not automatically make employment decisions or present generated evaluations as objective judgments.
+
+---
+
+# 20. AI BUSINESS COACH
+
+Build an interactive AI assistant for business owners.
+
+It should help users:
+
+- Improve business ideas
+- Solve business problems
+- Optimize pricing
+- Increase sales
+- Improve marketing
+- Understand financial performance
+- Plan business growth
+- Explore expansion
+- Create action plans
+
+The assistant should understand the user's current business project when authorized and use its saved information as context.
+
+---
+
+# 21. BUSINESS MANAGEMENT DASHBOARD
+
+Create a centralized workspace.
+
+### Dashboard navigation
+
+- Overview
+- My Businesses
+- AI Business Generator
+- Website Builder
+- Application Builder
+- Ecommerce Builder
+- Branding Studio
+- Marketing Studio
+- Social Media Manager
+- Financial Planner
+- Pitch Deck Generator
+- Document Generator
+- Sales Toolkit
+- Customer Support
+- Analytics
+- Team Management
+- Integrations
+- Billing
+- Settings
+
+### Dashboard widgets
+
+- Active projects
+- Generated websites
+- Generated applications
+- Monthly AI usage
+- Recent activity
+- Revenue overview
+- Project completion
+- Upcoming tasks
+- Quick actions
+
+Use real database information, not hardcoded sample metrics.
+
+---
+
+# 22. PROJECT AND FILE MANAGEMENT
+
+Users must be able to:
+
+- Create projects
+- Rename projects
+- Delete projects
+- Duplicate projects
+- Archive projects
+- Save generated content
+- Upload documents
+- Upload images
+- Organize files
+- Download generated files
+- View version history
+- Restore previous versions
+- Share projects securely
+- Invite collaborators
+
+All important user work must persist in the database and file storage.
+
+---
+
+# 23. TEAM COLLABORATION
+
+Support:
+
+- Team workspaces
+- Member invitations
+- Role permissions
+- Project sharing
+- Shared documents
+- Comments
+- Activity history
+- Collaboration settings
+
+Roles:
+
+- Owner
+- Administrator
+- Editor
+- Viewer
+
+Enforce permissions on the backend, not just in the interface.
+
+---
+
+# 24. COMMUNITY AND MARKETPLACE
+
+Create an optional community ecosystem.
+
+Features:
+
+- Founder community
+- Startup network
+- Mentorship directory
+- Business templates marketplace
+- Website templates marketplace
+- Application templates marketplace
+- Success stories
+- Public project showcases
+
+Include moderation, reporting, privacy controls, and marketplace transaction management where applicable.
+
+---
+
+# 25. ADMIN DASHBOARD
+
+Create a separate secure administration system.
+
+Admin features:
+
+- User management
+- Subscription management
+- Payment management
+- AI model configuration
+- AI usage monitoring
+- Template management
+- Marketplace moderation
+- Support tickets
+- Coupons
+- Content management
+- System analytics
+- Audit logs
+- Application health
+- Background job monitoring
+- Error monitoring
+- Feature configuration
+
+Use secure role-based access control.
+
+Never expose administrator functions to ordinary users.
+
+---
+
+# 26. AUTHENTICATION AND USER ACCOUNTS
+
+Implement:
+
+- Email registration
+- Email verification
+- Secure login
+- Password reset
+- Google authentication
+- Apple authentication
+- Microsoft authentication
+- GitHub authentication
+- Two-factor authentication
+- Session management
+- Account deletion
+- Account recovery
+
+Use secure authentication libraries or trusted identity providers.
+
+Do not store plaintext passwords.
+
+---
+
+# 27. SUBSCRIPTIONS AND PAYMENTS
+
+Create these subscription plans:
+
+### Free
+
+- Limited AI credits
+- Basic business generation
+- Limited templates
+- Basic project storage
+
+### Starter
+
+- More AI credits
+- Business planning
+- Branding tools
+- Basic website generation
+
+### Professional
+
+- Advanced AI generation
+- Website builder
+- Application builder access
+- Marketing tools
+- More storage
+
+### Business
+
+- Higher usage limits
+- Advanced application generation
+- Team collaboration
+- Business analytics
+- Advanced integrations
+
+### Enterprise
+
+- Custom usage limits
+- Team administration
+- Advanced security
+- Priority support
+- Custom integrations
+
+Support:
+
+- Monthly billing
+- Annual billing
+- Pay-as-you-go AI credits
+- Usage tracking
+- Invoices
+- Subscription cancellation
+- Plan upgrades
+- Plan downgrades
+- Payment history
+
+Use Stripe, PayPal, or other supported payment providers through real server-side integrations.
+
+Design the payment layer so additional regional payment gateways can be integrated.
+
+For Ethiopian customers, investigate suitable local payment providers and merchant eligibility before selecting the production payment solution.
+
+Never simulate successful payments.
+
+---
+
+# 28. AI ENGINE AND PROVIDER INTEGRATIONS
+
+Build a modular AI service layer.
+
+Support configurable providers for:
+
+- Text generation
+- Image generation
+- Code generation
+- Document generation
+- Speech generation
+- Research
+- Financial analysis
+- Embeddings and retrieval
+
+Use Google Gemini as an initial AI provider where appropriate.
+
+Create separate AI services for:
+
+- Business generation
+- Business planning
+- Market research
+- Branding
+- Website generation
+- Application generation
+- Marketing
+- Financial analysis
+- Presentation generation
+- Document generation
+- Business coaching
+
+### AI engineering requirements
+
+- Server-side API calls
+- Secure API key management
+- Model configuration
+- Token and usage tracking
+- Credit deductions
+- Retry handling
+- Request timeouts
+- Error handling
+- Rate limiting
+- Background processing
+- Generation history
+- Output validation
+
+Never expose provider API keys in frontend code.
+
+Do not hardcode API keys.
+
+---
+
+# 29. REAL INTEGRATIONS
+
+Build a modular integration center.
+
+Potential integrations:
+
+### AI
+
+- Google Gemini
+- Other compatible AI providers
+
+### Payments
+
+- Stripe
+- PayPal
+- Regional payment providers
+
+### Hosting
+
+- Vercel
+- Cloudflare
+- AWS
+- Google Cloud
+
+### Communication
+
+- Email providers
+- SMS providers
+- WhatsApp Business API where eligible
+
+### Productivity
+
+- Google Drive
+- Google Calendar
+- Microsoft services
+
+### Marketing
+
+- Authorized social media APIs
+- Email marketing platforms
+
+### Development
+
+- GitHub
+- Git repository export
+- Deployment providers
+
+Every integration must have:
+
+- Connect button
+- Authentication flow
+- Permission handling
+- Connection status
+- Configuration
+- Disconnect option
+- Error handling
+- Secure token storage
+
+Only show an integration as connected after successful authorization.
+
+---
+
+# 30. DATABASE ARCHITECTURE
+
+Use PostgreSQL as the primary database.
+
+Use Prisma ORM.
+
+Create properly related database models for:
+
+- Users
+- Profiles
+- Organizations
+- Teams
+- Team members
+- Projects
+- Business profiles
+- Generated documents
+- Brand assets
+- Websites
+- Applications
+- Application files
+- Application versions
+- Databases and configurations
+- AI conversations
+- AI generations
+- AI usage
+- Credit balances
+- Subscriptions
+- Payments
+- Invoices
+- Templates
+- Marketplace listings
+- Orders
+- Integrations
+- Uploaded files
+- Support tickets
+- Notifications
+- Audit logs
+
+Implement:
+
+- Database migrations
+- Indexes
+- Foreign keys
+- Data validation
+- Tenant isolation
+- Backup procedures
+- Data retention rules
+
+Use Redis for caching, queues, rate limiting, and background jobs where appropriate.
+
+---
+
+# 31. RECOMMENDED TECHNOLOGY STACK
+
+Use a practical, maintainable architecture.
+
+### Frontend
+
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Framer Motion
+- Accessible UI component system
+
+### Backend
+
+- Next.js server-side APIs or NestJS
+- Python FastAPI for specialized AI and generation services
+- REST APIs with documented contracts
+
+Do not introduce multiple backend frameworks unless the feature requires them.
+
+### Database
+
+- PostgreSQL
+- Prisma ORM
+- Redis
+
+### Authentication
+
+- Auth.js, Supabase Auth, or another trusted provider
+
+### Storage
+
+- S3-compatible object storage or equivalent
+
+### AI
+
+- Google Gemini API
+- Configurable image-generation provider
+- Configurable speech-generation provider
+
+### Deployment
+
+- Docker
+- CI/CD
+- Managed cloud infrastructure
+- CDN
+- Monitoring and logging
+
+Start with a modular monolith and separate background workers. Introduce microservices only when scale or operational requirements justify them.
+
+---
+
+# 32. SECURITY AND PRIVACY
+
+Implement:
+
+- HTTPS
+- Secure authentication
+- Password hashing
+- Role-based permissions
+- Tenant isolation
+- Server-side validation
+- Input sanitization
+- CSRF protection where applicable
+- XSS protection
+- SQL injection prevention
+- Rate limiting
+- Secure file uploads
+- Malware scanning for uploaded files
+- Secrets management
+- Audit logging
+- Backup and recovery
+- Session expiration
+- Account deletion
+- Data export
+- Privacy controls
+
+Use encryption in transit and at rest.
+
+Do not promise end-to-end encryption unless the complete system architecture actually supports it.
+
+Follow applicable privacy laws and data protection requirements, including GDPR where relevant.
+
+Generated application code must run in isolated environments with controlled resource and network access.
+
+---
+
+# 33. PERFORMANCE AND RESPONSIVE DESIGN
+
+The platform must work across:
+
+- Desktop computers
+- Laptops
+- Tablets
+- Android phones
+- iPhones
+
+Implement:
+
+- Responsive layouts
+- Mobile navigation
+- Touch-friendly controls
+- Optimized images
+- Lazy loading
+- Caching
+- Database optimization
+- Background jobs
+- Loading indicators
+- Error states
+- Empty states
+- Accessibility
+- SEO optimization
+
+Test at common screen sizes.
+
+Make the application usable on slower internet connections.
+
+---
+
+# 34. DESIGN SYSTEM AND USER EXPERIENCE
+
+Create a premium modern SaaS design.
+
+Suggested visual identity:
+
+- Primary blue: #0066FF
+- AI purple: #8A2BE2
+- Tech cyan: #00E6FF
+- Dark navy: #0B0F2D
+- White: #FFFFFF
+
+Use blue-to-purple gradients selectively.
+
+Design style:
+
+- Modern SaaS
+- Premium dashboard
+- Clean typography
+- Professional cards
+- Subtle glass effects
+- Smooth animations
+- Clear navigation
+- Consistent spacing
+- Accessible color contrast
+
+Create a cohesive design system with:
+
+- Primary and secondary buttons
+- Forms
+- Inputs
+- Modals
+- Cards
+- Tables
+- Navigation
+- Sidebar
+- Dropdowns
+- Tabs
+- Notifications
+- Loading states
+- Error states
+- Empty states
+
+Support light and dark themes.
+
+Avoid excessive animations that slow down the application.
+
+---
+
+# 35. NOTIFICATIONS AND BACKGROUND JOBS
+
+Implement:
+
+- In-app notifications
+- Email notifications
+- Project generation notifications
+- Deployment notifications
+- Payment notifications
+- Subscription notifications
+- Team invitations
+- Support notifications
+
+Use background workers for long-running tasks, including:
+
+- Website generation
+- Application generation
+- AI research
+- Image generation
+- Document exports
+- Presentation exports
+- Application builds
+- Application testing
+- Deployment
+
+Show progress, job status, failures, and retry options.
+
+Do not keep long-running operations dependent on a single browser request.
+
+---
+
+# 36. EXPORT AND PUBLISHING SYSTEM
+
+Users should be able to export:
+
+- Business plans: PDF, DOCX
+- Presentations: PPTX, PDF
+- Documents: PDF, DOCX
+- Data: CSV, XLSX
+- Websites: source code ZIP
+- Applications: source code ZIP
+- Branding: PNG, SVG where supported
+- Project documentation: Markdown, PDF
+
+For website and app deployment, provide:
+
+- Hosting configuration
+- Environment variable configuration
+- Build logs
+- Deployment status
+- Custom domain settings
+- SSL status where available
+- Deployment history
+- Rollback support where supported
+
+Never report successful deployment until the hosting provider confirms it.
+
+---
+
+# 37. TESTING AND QUALITY ASSURANCE
+
+Implement automated testing.
+
+### Frontend
+
+- Component tests
+- Form tests
+- Navigation tests
+- Responsive tests
+
+### Backend
+
+- API tests
+- Authentication tests
+- Permission tests
+- Database tests
+
+### Application generation
+
+- Generated project build tests
+- Dependency checks
+- Basic security checks
+- Application startup tests
+- Automated functional tests where feasible
+
+### Platform
+
+- End-to-end user workflows
+- Payment webhook tests
+- File upload tests
+- Export tests
+- Deployment tests
+
+Fix actual errors rather than hiding them.
+
+Never claim tests passed unless they were executed successfully.
+
+---
+
+# 38. REQUIRED USER JOURNEY
+
+The most important end-to-end workflow must be:
+
+1. User visits the homepage.
+2. User creates an account.
+3. User opens the dashboard.
+4. User selects "Create a Business."
+5. User describes a business idea.
+6. AI analyzes the idea.
+7. AI generates a business profile.
+8. User generates a business plan.
+9. User generates a brand identity.
+10. User generates a website.
+11. User generates a real application if required.
+12. User reviews and edits generated content.
+13. User configures required integrations.
+14. User tests the website or application.
+15. User downloads the source code or publishes the project.
+16. User manages the business from the dashboard.
+
+The workflow must save progress so users can return later.
+
+---
+
+# 39. DEVELOPMENT ROADMAP
+
+Build this platform in phases. Do not attempt to implement every feature simultaneously.
+
+### Phase 1 — Core SaaS Foundation
+
+Build:
+
+- Premium homepage
+- Authentication
+- User dashboard
+- Project management
+- Database
+- File storage
+- AI provider integration
+- AI business generator
+- Business planner
+- Document generation
+
+### Phase 2 — Branding and Website Builder
+
+Build:
+
+- Branding studio
+- Logo generation
+- Brand guidelines
+- Website generator
+- Website editor
+- Live preview
+- Website source export
+
+### Phase 3 — Real AI Application Builder
+
+Build:
+
+- Application generation
+- Code editor
+- File explorer
+- Backend generation
+- Database generation
+- API generation
+- Authentication generation
+- Secure build environment
+- Application preview
+- Testing
+- ZIP export
+
+### Phase 4 — Business Tools
+
+Build:
+
+- Ecommerce builder
+- Marketing engine
+- Social media manager
+- Financial planner
+- Pitch deck generator
+- Sales toolkit
+- Customer support tools
+- Hiring assistant
+
+### Phase 5 — Commercial SaaS Features
+
+Build:
+
+- Subscriptions
+- AI credits
+- Payment integrations
+- Team collaboration
+- Admin dashboard
+- Notifications
+- Usage analytics
+
+### Phase 6 — Deployment and Scale
+
+Build:
+
+- Hosting integrations
+- Custom domains
+- Automated deployment
+- Monitoring
+- CI/CD
+- Backups
+- Advanced security
+- Performance optimization
+
+---
+
+# 40. CRITICAL DEVELOPMENT RULES
+
+These rules are mandatory.
+
+1. Build a real application, not just a visual mockup.
+2. Every visible button must perform its intended action or clearly indicate that the feature is not yet available.
+3. Do not use fake data as real user data.
+4. Do not simulate payments.
+5. Do not simulate successful deployments.
+6. Do not pretend an AI integration is working when no API is configured.
+7. Do not expose secret keys in the frontend.
+8. Store user projects persistently.
+9. Implement real database operations.
+10. Implement server-side authentication and permissions.
+11. Use reusable components.
+12. Write clean, maintainable TypeScript.
+13. Handle errors and loading states.
+14. Build accessible and responsive interfaces.
+15. Provide clear installation and deployment documentation.
+16. Use real file generation and export processes.
+17. Test important workflows.
+18. Preserve existing working features when making changes.
+19. Never overwrite a user's project without an appropriate confirmation or recoverable version.
+20. Clearly label incomplete integrations and required configuration.
+
+If an external service requires an API key, account, paid subscription, domain, or hosting configuration, create the integration properly and explain exactly what is needed.
+
+---
+
+# 41. FIRST DEVELOPMENT TASK
+
+Start by building Phase 1 as a complete, working product foundation.
+
+Before writing code:
+
+1. Inspect the existing project and its files.
+2. Identify the current framework and dependencies.
+3. Create a clear architecture.
+4. Identify missing configuration.
+5. Plan the database schema.
+6. Define the core user workflows.
+
+Then implement:
+
+- Responsive homepage
+- Authentication
+- User dashboard
+- Project creation and management
+- PostgreSQL database integration
+- Persistent file storage
+- Gemini API integration
+- AI Business Generator
+- Business Planner
+- Document generation
+- Working navigation
+- Loading and error states
+
+Use environment variables and provide an `.env.example` file.
+
+Create database migrations and seed data for development only.
+
+Run the application, execute available tests, fix errors, and verify the complete Phase 1 workflow.
+
+Do not simply describe what you would build. Implement the actual working files in the existing project.
+
+After completing Phase 1, provide:
+
+- Implemented features
+- Project structure
+- Database setup instructions
+- Required API keys
+- Environment configuration
+- How to run locally
+- How to test
+- Known limitations
+- Next development phase
+
+Continue building the remaining phases without breaking existing functionality.
+
+---
+
+# FINAL PRODUCT REQUIREMENT
+
+Business Genius AI must become a real commercial AI-powered business creation ecosystem.
+
+A user should be able to start with one idea and progressively create:
+
+- A complete business plan
+- A professional brand
+- A real website
+- A functional web application
+- An online store
+- Marketing campaigns
+- Financial models
+- Investor presentations
+- Business documents
+- A complete business management workspace
+
+The most important differentiator is the ability to generate real, editable, testable, downloadable, and deployable applications—not merely images or website mockups.
+
+Build for real entrepreneurs, real businesses, and real-world use.
+
+**Product vision: One Idea. One Platform. A Complete Business.**

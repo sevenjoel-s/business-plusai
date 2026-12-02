@@ -1,0 +1,6 @@
+{
+  "name": "Business Plus AI",
+  "description": "AI-powered business creation platform to plan, research, brand, build real applications, and forecast finances from a single idea.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

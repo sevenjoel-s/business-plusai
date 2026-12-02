@@ -1,0 +1,378 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Authenticated user account, subscription plan, credit balance, and status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "plan": { "type": "string", "enum": ["free", "starter", "pro", "business", "enterprise"], "maxLength": 24 },
+        "status": { "type": "string", "enum": ["active", "suspended", "banned"], "maxLength": 24 },
+        "credits": { "type": "integer" },
+        "aiGenerationsCount": { "type": "integer" },
+        "marketingConsent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "plan", "aiGenerationsCount", "createdAt", "updatedAt"]
+    },
+    "Business": {
+      "title": "Business Project",
+      "description": "End-to-end AI-generated business workspace containing profile, research, branding, financial model, business plan, marketing kit, and SEO metadata.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "idea": { "type": "string", "minLength": 3, "maxLength": 4000 },
+        "industry": { "type": "string", "maxLength": 120 },
+        "region": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 240 },
+        "stage": { "type": "string", "enum": ["idea", "planned", "branded", "built", "launched"], "maxLength": 24 },
+        "adminStatus": { "type": "string", "enum": ["active", "suspended", "flagged"], "maxLength": 24 },
+        "profile": { "type": "object" },
+        "businessPlan": { "type": "object" },
+        "marketResearch": { "type": "object" },
+        "branding": { "type": "object" },
+        "financials": { "type": "object" },
+        "marketingKit": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "idea", "industry", "region", "tagline", "stage", "createdAt", "updatedAt"]
+    },
+    "AppBuild": {
+      "title": "Generated Application Build",
+      "description": "Generated multi-file web application or website source code and preview bundle.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "appName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "appType": { "type": "string", "maxLength": 80 },
+        "prompt": { "type": "string", "minLength": 3, "maxLength": 4000 },
+        "techStack": { "type": "string", "maxLength": 200 },
+        "architectureSummary": { "type": "string", "maxLength": 4000 },
+        "files": { "type": "array" },
+        "previewHtml": { "type": "string", "maxLength": 200000 },
+        "status": { "type": "string", "enum": ["prototype", "tested", "ready_to_export"], "maxLength": 32 },
+        "version": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "businessId", "appName", "appType", "prompt", "techStack", "architectureSummary", "files", "previewHtml", "status", "version", "createdAt", "updatedAt"]
+    },
+    "CoachMessage": {
+      "title": "AI Business Coach Message",
+      "description": "Persisted advisory chat message scoped to a business project.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"], "maxLength": 16 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 20000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "businessId", "role", "content", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "Administrator Role Record",
+      "description": "RBAC administrator role assignments and permission scopes.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "support_manager", "finance_manager", "technical_manager", "support_agent"], "maxLength": 40 },
+        "status": { "type": "string", "enum": ["active", "disabled"], "maxLength": 24 },
+        "permissions": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "status", "permissions", "createdAt", "updatedAt"]
+    },
+    "AdPlacement": {
+      "title": "Advertising Placement Slot",
+      "description": "Configured advertising inventory placement across web and mobile surfaces with editable Daily/Weekly/Monthly/CPM rates.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 80 },
+        "name": { "type": "string", "maxLength": 120 },
+        "surface": { "type": "string", "enum": ["website", "mobile_app"], "maxLength": 24 },
+        "positionKey": { "type": "string", "maxLength": 64 },
+        "dimensions": { "type": "string", "maxLength": 64 },
+        "dailyPriceUsd": { "type": "number" },
+        "weeklyPriceUsd": { "type": "number" },
+        "monthlyPriceUsd": { "type": "number" },
+        "cpmRateUsd": { "type": "number" },
+        "minCpmImpressions": { "type": "integer" },
+        "rotationMode": { "type": "string", "enum": ["equal", "priority", "weighted"], "maxLength": 24 },
+        "enabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "name", "surface", "positionKey", "dailyPriceUsd", "weeklyPriceUsd", "monthlyPriceUsd", "cpmRateUsd", "enabled", "updatedAt"]
+    },
+    "AdCampaign": {
+      "title": "Advertiser Campaign",
+      "description": "Self-service or admin-created advertising campaign with creative URL, billing model, schedule, and approval status.",
+      "type": "object",
+      "properties": {
+        "advertiserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "advertiserName": { "type": "string", "maxLength": 120 },
+        "companyName": { "type": "string", "maxLength": 160 },
+        "contactEmail": { "type": "string", "maxLength": 254 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 600 },
+        "placementId": { "type": "string", "maxLength": 128 },
+        "placementName": { "type": "string", "maxLength": 120 },
+        "positionKey": { "type": "string", "maxLength": 64 },
+        "mediaType": { "type": "string", "enum": ["image", "gif", "video"], "maxLength": 16 },
+        "mediaUrl": { "type": "string", "maxLength": 1000 },
+        "targetUrl": { "type": "string", "maxLength": 1000 },
+        "pricingModel": { "type": "string", "enum": ["daily", "weekly", "monthly", "cpm"], "maxLength": 16 },
+        "durationUnits": { "type": "integer" },
+        "cpmImpressionsBought": { "type": "integer" },
+        "currency": { "type": "string", "enum": ["USD", "ETB"], "maxLength": 8 },
+        "subtotalUsd": { "type": "number" },
+        "discountUsd": { "type": "number" },
+        "taxUsd": { "type": "number" },
+        "totalUsd": { "type": "number" },
+        "couponCode": { "type": "string", "maxLength": 40 },
+        "paymentProvider": { "type": "string", "maxLength": 40 },
+        "paymentReference": { "type": "string", "maxLength": 160 },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "submitted_pending_verification", "paid", "failed", "refunded"], "maxLength": 40 },
+        "status": { "type": "string", "enum": ["draft", "pending_payment", "pending_approval", "approved", "scheduled", "active", "paused", "rejected", "completed", "expired", "cancelled", "refunded"], "maxLength": 32 },
+        "priority": { "type": "integer" },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "endDate": { "type": "string", "maxLength": 40 },
+        "impressions": { "type": "integer" },
+        "clicks": { "type": "integer" },
+        "adminNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["advertiserId", "companyName", "title", "placementId", "positionKey", "mediaType", "mediaUrl", "targetUrl", "pricingModel", "currency", "totalUsd", "paymentStatus", "status", "createdAt", "updatedAt"]
+    },
+    "SubscriptionPlan": {
+      "title": "Subscription Plan",
+      "description": "Platform SaaS subscription tier editable from Admin Dashboard.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 80 },
+        "monthlyPriceUsd": { "type": "number" },
+        "annualPriceUsd": { "type": "number" },
+        "aiCreditsLimit": { "type": "integer" },
+        "projectLimit": { "type": "integer" },
+        "storageMb": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "features": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "name", "monthlyPriceUsd", "annualPriceUsd", "aiCreditsLimit", "active", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Payment Transaction",
+      "description": "Platform subscription or advertisement payment order and backend/admin verification record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 254 },
+        "kind": { "type": "string", "enum": ["subscription", "ad_campaign", "credit_pack"], "maxLength": 32 },
+        "referenceId": { "type": "string", "maxLength": 160 },
+        "provider": { "type": "string", "maxLength": 40 },
+        "externalRef": { "type": "string", "maxLength": 160 },
+        "currency": { "type": "string", "enum": ["USD", "ETB"], "maxLength": 8 },
+        "amountUsd": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "paid", "failed", "refunded"], "maxLength": 24 },
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "kind", "provider", "currency", "amountUsd", "status", "createdAt", "updatedAt"]
+    },
+    "CreditLedgerEntry": {
+      "title": "Immutable Credit Ledger Entry",
+      "description": "Append-only credit addition or deduction audit record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "delta": { "type": "integer" },
+        "balanceAfter": { "type": "integer" },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 400 },
+        "adminUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "delta", "balanceAfter", "reason", "adminUid", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "Support Ticket",
+      "description": "Customer or advertiser support request.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 254 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "message": { "type": "string", "minLength": 3, "maxLength": 4000 },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"], "maxLength": 16 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved", "closed"], "maxLength": 24 },
+        "assignedTo": { "type": "string", "maxLength": 128 },
+        "adminReply": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subject", "message", "priority", "status", "createdAt", "updatedAt"]
+    },
+    "SeoProject": {
+      "title": "SEO & ASO Audit Project",
+      "description": "Saved SEO site audit, keyword cluster, schema markup, or ASO optimization workspace.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "targetUrl": { "type": "string", "maxLength": 500 },
+        "category": { "type": "string", "maxLength": 80 },
+        "payload": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "category", "payload", "createdAt", "updatedAt"]
+    },
+    "EmailTemplate": {
+      "title": "Branded Email Template",
+      "description": "HTML & text transactional or marketing email template managed in Admin Dashboard.",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "enum": ["account", "business", "admin", "marketing"], "maxLength": 24 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "htmlBody": { "type": "string", "maxLength": 50000 },
+        "textBody": { "type": "string", "maxLength": 20000 },
+        "placeholders": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["key", "name", "category", "subject", "htmlBody", "updatedAt"]
+    },
+    "EmailCampaign": {
+      "title": "Email Marketing Campaign",
+      "description": "Scheduled or sent batch email campaign to consenting subscribers.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 160 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "templateKey": { "type": "string", "maxLength": 64 },
+        "segment": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["draft", "scheduled", "sending", "paused", "completed"], "maxLength": 24 },
+        "recipientCount": { "type": "integer" },
+        "acceptedCount": { "type": "integer" },
+        "failedCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "subject", "status", "createdAt", "updatedAt"]
+    },
+    "EmailSubscriber": {
+      "title": "Email Subscriber",
+      "description": "Consent-tracked email subscriber record with unsubscribe status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 254 },
+        "name": { "type": "string", "maxLength": 120 },
+        "consentGranted": { "type": "boolean" },
+        "unsubscribed": { "type": "boolean" },
+        "segment": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "consentGranted", "unsubscribed", "updatedAt"]
+    },
+    "EmailLog": {
+      "title": "Email Delivery Log",
+      "description": "Transactional and campaign send status log.",
+      "type": "object",
+      "properties": {
+        "recipient": { "type": "string", "maxLength": 254 },
+        "templateKey": { "type": "string", "maxLength": 64 },
+        "provider": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["accepted", "delivered", "bounced", "failed", "unconfigured"], "maxLength": 24 },
+        "providerMessageId": { "type": "string", "maxLength": 200 },
+        "errorMessage": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipient", "provider", "status", "createdAt"]
+    },
+    "AppRelease": {
+      "title": "Multi-Device App Release",
+      "description": "Platform installation package, store URL, version, SHA-256 checksum, and release status.",
+      "type": "object",
+      "properties": {
+        "platform": { "type": "string", "enum": ["android", "ios", "windows", "macos", "linux", "chromebook", "web"], "maxLength": 24 },
+        "channel": { "type": "string", "enum": ["stable", "beta"], "maxLength": 16 },
+        "version": { "type": "string", "maxLength": 32 },
+        "releaseDate": { "type": "string", "maxLength": 32 },
+        "minOsVersion": { "type": "string", "maxLength": 64 },
+        "fileFormat": { "type": "string", "maxLength": 32 },
+        "fileSizeBytes": { "type": "integer" },
+        "downloadUrl": { "type": "string", "maxLength": 1000 },
+        "storeUrl": { "type": "string", "maxLength": 1000 },
+        "testFlightUrl": { "type": "string", "maxLength": 1000 },
+        "sha256": { "type": "string", "maxLength": 128 },
+        "instructions": { "type": "string", "maxLength": 2000 },
+        "changelog": { "type": "string", "maxLength": 2000 },
+        "published": { "type": "boolean" },
+        "recommended": { "type": "boolean" },
+        "downloadCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["platform", "channel", "version", "published", "updatedAt"]
+    },
+    "PlatformSettings": {
+      "title": "Platform Settings",
+      "description": "Public and admin-private platform configuration settings.",
+      "type": "object",
+      "properties": {
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["updatedAt"]
+    },
+    "AuditLog": {
+      "title": "Immutable Security Audit Log",
+      "description": "Append-only record of administrative actions, security events, and configuration changes.",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string", "maxLength": 128 },
+        "adminEmail": { "type": "string", "maxLength": 254 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetType": { "type": "string", "maxLength": 64 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminUid", "adminEmail", "action", "targetType", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "User profiles" },
+    "/businesses/{businessId}": { "schema": { "$ref": "#/entities/Business" }, "description": "Business projects" },
+    "/businesses/{businessId}/appBuilds/{buildId}": { "schema": { "$ref": "#/entities/AppBuild" }, "description": "App builds" },
+    "/businesses/{businessId}/coachMessages/{messageId}": { "schema": { "$ref": "#/entities/CoachMessage" }, "description": "Coach messages" },
+    "/admins/{adminUid}": { "schema": { "$ref": "#/entities/AdminUser" }, "description": "Admin role records" },
+    "/adPlacements/{placementId}": { "schema": { "$ref": "#/entities/AdPlacement" }, "description": "Advertising inventory placements" },
+    "/adCampaigns/{campaignId}": { "schema": { "$ref": "#/entities/AdCampaign" }, "description": "Advertising campaigns" },
+    "/subscriptionPlans/{planId}": { "schema": { "$ref": "#/entities/SubscriptionPlan" }, "description": "Subscription tiers" },
+    "/transactions/{txId}": { "schema": { "$ref": "#/entities/Transaction" }, "description": "Payment orders and verification records" },
+    "/creditLedger/{entryId}": { "schema": { "$ref": "#/entities/CreditLedgerEntry" }, "description": "Immutable credit ledger" },
+    "/supportTickets/{ticketId}": { "schema": { "$ref": "#/entities/SupportTicket" }, "description": "Support tickets" },
+    "/seoProjects/{seoId}": { "schema": { "$ref": "#/entities/SeoProject" }, "description": "SEO & ASO saved projects" },
+    "/emailTemplates/{templateId}": { "schema": { "$ref": "#/entities/EmailTemplate" }, "description": "Email templates" },
+    "/emailCampaigns/{campaignId}": { "schema": { "$ref": "#/entities/EmailCampaign" }, "description": "Email campaigns" },
+    "/emailSubscribers/{subId}": { "schema": { "$ref": "#/entities/EmailSubscriber" }, "description": "Email subscribers" },
+    "/emailLogs/{logId}": { "schema": { "$ref": "#/entities/EmailLog" }, "description": "Email delivery logs" },
+    "/appReleases/{releaseId}": { "schema": { "$ref": "#/entities/AppRelease" }, "description": "App downloads & releases" },
+    "/platformSettings/{settingId}": { "schema": { "$ref": "#/entities/PlatformSettings" }, "description": "Platform settings (public/private)" },
+    "/auditLogs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Immutable audit log" }
+  }
+}
